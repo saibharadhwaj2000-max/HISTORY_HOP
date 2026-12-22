@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: historyhop-web
+    healthCheckPath: /health
+    runtime: python
+    buildCommand: pip install -r requirements-web.txt
+    startCommand: uvicorn webapp:app --host 0.0.0.0 --port $PORT
+    disk:
+      name: historyhop-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: HISTORYHOP_DATA_DIR
+        value: /var/data
+      - key: HISTORYHOP_AUTO_REFRESH
+        value: "true"
+      - key: HISTORYHOP_REFRESH_MINUTES
+        value: "60"
+      - key: HISTORYHOP_NOTIFICATIONS
+        value: "false"
+

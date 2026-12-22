@@ -1,0 +1,6 @@
+google-genai
+httpx
+fastapi
+uvicorn
+tzdata
+python-dotenv

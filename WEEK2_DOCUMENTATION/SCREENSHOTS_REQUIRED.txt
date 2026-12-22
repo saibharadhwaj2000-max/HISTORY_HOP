@@ -1,0 +1,31 @@
+HISTORYHOP - SCREENSHOTS REQUIRED
+
+The documentation task did not capture a new screenshot because no browser
+page was shared with the tools. Existing project images are:
+
+docs/home.png - 241183 bytes
+docs/timeline.png - 188624 bytes
+docs/chat.png - 212415 bytes
+
+RECOMMENDED CURRENT SCREENSHOTS
+
+1. Dashboard with one unified search bar.
+2. Past 6 Months scope selected and NASA results.
+3. Entire Search scope selected and Artificial Intelligence results.
+4. Historical timeline with source citations.
+5. Empty-result state.
+6. Invalid-input state.
+7. Mobile layout at 390 pixels.
+8. Source-link verification page.
+
+SCREENSHOT METADATA TO RECORD
+
+- Capture date/time
+- URL
+- Query text
+- Scope
+- Browser and viewport
+- Result count
+- Any error or warning
+
+No screenshot claim is made for the current unified interface.

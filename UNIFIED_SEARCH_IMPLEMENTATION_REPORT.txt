@@ -1,0 +1,169 @@
+HistoryHop - Unified Search Implementation Report
+
+Date: 21 December 2026
+
+1. PREVIOUS IMPLEMENTATION STATUS
+
+- The app used a dashboard news search and a separate historical topic form.
+- The current news feed used PIB India and NASA.
+- Historical retrieval used Wikipedia and existing timeline modules.
+- SQLite archived headlines and cached timelines.
+- The baseline suite ran 51 tests with one existing archive-boundary failure.
+
+2. CHANGES IMPLEMENTED
+
+- Added a common POST /api/search endpoint.
+- Added request scope values "recent" and "all".
+- Past 6 Months dynamically computes a six-calendar-month UTC range.
+- Entire Search searches all supported stored news and invokes the existing
+  history pipeline internally.
+- Replaced the separate historical form with one search bar.
+- Added Past 6 Months and Entire Search choices beside the search bar.
+- Removed the separate headline-to-history picker interface.
+- Kept category/source filters, dashboard cards, refresh and pagination.
+- Article card history actions now use Entire Search internally.
+- Unified news results are rendered into the existing dashboard cards.
+- Unified timeline results reuse the existing timeline rendering and citations.
+- Unified search excludes unsupported saved sources, including old HN records.
+
+3. FILES MODIFIED AND REASONS
+
+- webapp.py
+  - Added SearchRequest.
+  - Added unified_search().
+  - Added scope validation, query validation, category/source validation,
+    pagination and internal history invocation.
+- database.py
+  - Added query terms to archive filtering.
+  - Added allowed_sources filtering.
+  - Ordered articles by publication date, newest first.
+- web/index.html
+  - Added one common search bar.
+  - Added Past 6 Months / Entire Search radio choices.
+  - Removed separate historical form and headline picker.
+  - Changed the existing search workflow to POST /api/search.
+- web/news.js
+  - Added unified search result event handling.
+  - Added unified search pagination.
+  - Preserved existing dashboard filtering and card actions.
+- web/news.css
+  - Added compact scope-option styling.
+- browser_check.py
+  - Updated the dashboard browser test for unified search.
+- test_database.py
+  - Added scope, query, source exclusion, boundary, pagination and validation tests.
+
+4. EXISTING FUNCTIONALITY RETAINED
+
+- PIB India and NASA news collection.
+- Wikipedia historical retrieval.
+- Local/keyless processing.
+- Optional Groq and Gemini processing.
+- SQLite storage and timeline cache.
+- Scheduled collection and webhook notifications.
+- Reference chatbot.
+- Historical extraction, validation, gap refinement and chronological sorting.
+- Timeline quotations, citations and original source links.
+- Category/source filters and dashboard pagination.
+
+5. UNIFIED SEARCH WORKFLOW
+
+- User enters a query and chooses one scope.
+- The frontend sends POST /api/search with query, scope, category, source and
+  pagination.
+- Recent scope retrieves supported stored news within the dynamic six-month range.
+- All scope retrieves supported stored news without a date restriction and calls
+  the existing history pipeline for the same query.
+- News results appear in the existing dashboard cards.
+- Historical events appear in the existing timeline section with citations.
+
+6. PAST 6 MONTHS BEHAVIOUR
+
+- Uses current UTC time and subtracts six calendar months.
+- The date range is calculated on each request.
+- Missing publication dates are excluded from this scope.
+- Results are ordered by publication date, newest first.
+- Invalid or unrelated records are excluded by validation and query filtering.
+- No fake dates or headlines are generated.
+
+7. ENTIRE SEARCH BEHAVIOUR
+
+- Does not apply the six-month restriction.
+- Searches supported stored news and invokes historical retrieval internally.
+- Uses existing Wikipedia retrieval and timeline generation.
+- Historical events can be older than six months.
+- The response distinguishes news publication dates from historical event dates.
+- Historical failures are reported without discarding available news.
+
+8. ACTUAL NEWS ARCHIVE COVERAGE
+
+- SQLite dated records: 3405.
+- Minimum publication date: 2026-06-21T00:00:00+00:00.
+- Maximum publication date: 2026-12-21T05:05:00+00:00.
+- NASA dated records: 268.
+- PIB dated records: 3100.
+- Old Hacker News records: 37 preserved in SQLite but excluded from unified search.
+- Coverage is source-dependent; unavailable official archive dates may remain
+  missing.
+
+9. HISTORICAL RETRIEVAL INTEGRATION
+
+- /api/search scope=all calls research(), which uses the existing
+  run_history_pipeline() and cached timeline logic.
+- Existing provider fallback, source validation, event extraction and
+  chronological sorting remain in use.
+- Live Artificial Intelligence Entire Search returned 59 timeline events using
+  Source text.
+- A second live request reused the cached timeline.
+
+10. TEST RESULTS
+
+- Baseline: 51 tests, 1 existing archive-boundary failure.
+- Final: 53 tests passed.
+- Browser dashboard check: passed.
+- Server health: 200 OK.
+- Main dashboard: 200 OK.
+- Live recent query "NASA": 9 news results, history not requested.
+- Live all query "Artificial Intelligence": 9 news results, 59 timeline events,
+  history complete, method Source text.
+- Live timeline date range: 1863 to 2026.
+
+11. DEMONSTRATION EVIDENCE
+
+- Main URL: http://127.0.0.1:8500/
+- Recent scope request: {"query":"NASA","scope":"recent"}
+- Entire scope request:
+  {"query":"Artificial Intelligence","scope":"all"}
+- Actual recent response: scope=recent, news=9, history_status=not_requested.
+- Actual entire response: scope=all, news=9, history_status=complete,
+  timeline=59, method=Source text.
+- No request IDs or processing durations are currently recorded by the app.
+
+12. KNOWN LIMITATIONS
+
+- Official PIB and NASA availability controls actual archive completeness.
+- Search relevance is primarily keyword-based.
+- Historical results are source-supported candidates, not independent fact checks.
+- Live provider credentials and real webhook delivery were not tested.
+- Public authentication, quotas and host-side deployment validation remain pending.
+
+13. PENDING TASKS
+
+- Run a real external-provider credential test if enhanced mode is required.
+- Test real webhook delivery.
+- Add authentication and usage limits before public access.
+- Validate Render/Docker deployment on an actual host.
+- Add an independently labelled evaluation corpus for stronger accuracy claims.
+
+14. START AND TEST COMMANDS
+
+- Start:
+  python -B -m uvicorn webapp:app --host 127.0.0.1 --port 8500
+- Tests:
+  python -B -m unittest -q
+- Dashboard browser check:
+  python -B browser_check.py --dashboard http://127.0.0.1:8500/
+- Health:
+  http://127.0.0.1:8500/health
+- Dashboard:
+  http://127.0.0.1:8500/

@@ -1,0 +1,1082 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>HistoryHop</title>
+
+    <style>
+        :root {
+            --background: #0b1120;
+            --surface: #151e30;
+            --border: #293449;
+            --primary: #818cf8;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: radial-gradient(
+                ellipse at top,
+                #192343 0%,
+                #0b1120 55%
+            );
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 22px 6%;
+            border-bottom: 1px solid var(--border);
+            background: rgba(11, 17, 32, 0.85);
+        }
+
+        .brand {
+            font-size: 28px;
+            font-weight: 750;
+            letter-spacing: -1px;
+        }
+
+        .brand span {
+            color: var(--primary);
+        }
+
+        .header-label {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        main {
+            max-width: 1050px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 65px 0 35px;
+        }
+
+        .eyebrow {
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 5vw, 56px);
+            line-height: 1.2;
+            letter-spacing: -1.5px;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 span {
+            color: var(--primary);
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 17px;
+            max-width: 650px;
+            margin: auto;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 12px;
+            background: var(--surface);
+            border: 1px solid #3d4965;
+            border-radius: 15px;
+            padding: 12px;
+            max-width: 850px;
+            margin: 10px auto 20px;
+        }
+
+        .search-box input {
+            flex: 1;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: white;
+            font-size: 17px;
+            padding: 12px;
+        }
+
+        .search-box:focus-within {
+            border-color: var(--primary);
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .primary-btn {
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            padding: 14px 22px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .primary-btn:hover {
+            background: #4f46e5;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: wait;
+        }
+
+        .topics {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 22px 0 40px;
+        }
+
+        .topic-btn {
+            background: #182337;
+            border: 1px solid var(--border);
+            border-radius: 25px;
+            padding: 9px 16px;
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        .topic-btn:hover {
+            border-color: var(--primary);
+            color: white;
+        }
+
+        #status {
+            text-align: center;
+            color: var(--muted);
+            padding: 18px;
+            overflow-wrap: anywhere;
+        }
+
+        #status.error {
+            color: #fca5a5;
+        }
+
+        .loader {
+            width: 35px;
+            height: 35px;
+            border: 3px solid #293449;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 15px auto;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .results {
+            margin-top: 25px;
+        }
+
+        .results-header {
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        .results-header h2 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        #resultTopic {
+            color: var(--primary);
+            overflow-wrap: anywhere;
+        }
+
+        #resultSummary {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .timeline {
+            border-left: 2px solid #414a81;
+            margin: 25px 0 25px 12px;
+            padding-left: 28px;
+        }
+
+        .event {
+            position: relative;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 22px;
+            overflow-wrap: anywhere;
+        }
+
+        .event::before {
+            content: "";
+            position: absolute;
+            left: -36px;
+            top: 29px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 2px solid var(--background);
+        }
+
+        .event-year {
+            color: var(--primary);
+            font-size: 27px;
+            font-weight: 750;
+            margin-bottom: 7px;
+        }
+
+        .event h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .event p {
+            color: #cbd5e1;
+            font-size: 15px;
+        }
+
+        .event-meta {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 15px 0;
+        }
+
+        .event-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 16px;
+        }
+
+        .source-link {
+            color: #38bdf8;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .source-link:hover {
+            text-decoration: underline;
+        }
+
+        .further-btn {
+            color: #c7d2fe;
+            background: #252b49;
+            border: 1px solid #414a81;
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-size: 13px;
+        }
+
+        .further-btn:hover {
+            background: #373d66;
+        }
+
+        details {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        details summary {
+            cursor: pointer;
+        }
+
+        #newsPicker {
+            max-width: 850px;
+            margin: 0 auto 18px;
+            border: 1px solid #3d4965;
+            border-radius: 15px;
+            background: var(--surface);
+            padding: 16px 20px;
+            font-size: 14px;
+        }
+
+        #newsPicker summary {
+            color: #c7d2fe;
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        #newsPicker select, #newsPicker input {
+            width: 100%;
+            min-width: 0;
+            padding: 12px;
+            font-size: 16px;
+            color: var(--text);
+            border: 1px solid #475569;
+            background: var(--background);
+            border-radius: 8px;
+        }
+
+        #newsPicker label { display: block; margin: 14px 0 5px; }
+        #articleControls { display: flex; gap: 12px; }
+        #articleControls button { flex-shrink: 0; }
+        #articleTerms { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+        #articleTerms button { padding: 5px 10px; overflow-wrap: anywhere; max-width: 100%; }
+        .news-context { overflow-wrap: anywhere; margin: 16px 0; }
+        .news-context strong { display: block; color: var(--text); font-size: 17px; }
+        .news-context small { font-size: 13px; color: var(--muted); }
+        #newsMessage { margin: 12px 0; }
+        #newsTools { border: none; display: flex; flex-wrap: wrap; gap: 8px; }
+
+        details p {
+            padding: 12px;
+            margin-top: 8px;
+            background: #0f172a;
+            border-radius: 8px;
+        }
+
+        .about {
+            margin-top: 50px;
+            border-top: 1px solid var(--border);
+            padding: 35px 0;
+        }
+
+        .about h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 23px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(210px, 1fr));
+            gap: 15px;
+        }
+
+        .feature {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .feature h3 {
+            font-size: 15px;
+            color: #a5b4fc;
+            margin-bottom: 8px;
+        }
+
+        .feature p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            padding: 25px;
+        }
+
+        @media (max-width: 600px) {
+            .search-box, #articleControls {
+                flex-direction: column;
+            }
+
+            .hero {
+                padding-top: 35px;
+            }
+
+            main {
+                padding: 18px;
+            }
+
+            .event {
+                padding: 17px;
+            }
+
+            .timeline {
+                padding-left: 20px;
+            }
+
+            .event::before {
+                left: -28px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="/static/scout.css">
+    <link rel="stylesheet" href="/static/news.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="brand">
+            History<span>Hop</span>
+        </div>
+
+        <nav><a href="#news">Daily news</a><a href="#historyForm">Unified search</a></nav>
+    </header>
+
+    <main>
+
+        <section id="news" aria-label="Daily news">
+            <div class="desk-row">
+                <div><div id="edition"></div><h1>Daily news</h1></div>
+                <button class="further-btn" id="updateFeed">↻ Refresh news</button>
+            </div>
+            <form id="historyForm" class="desk-row filters">
+                <input type="search" id="historyTopic" maxlength="300"
+                       placeholder="Search any topic, keyword, event or person"
+                       aria-label="Unified search" autocomplete="off" required>
+                <select id="publisher" aria-label="News source"><option value="">All sources</option></select>
+                <fieldset id="searchScope" aria-label="Search scope">
+                    <label><input type="radio" name="searchScope" value="recent" checked> Past 6 Months</label>
+                    <label><input type="radio" name="searchScope" value="all"> Entire Search</label>
+                </fieldset>
+                <button type="submit" id="exploreBtn" class="primary-btn">Search</button>
+            </form>
+            <div id="categories" aria-label="News categories"></div>
+            <div class="desk-row"><span id="feedStatus" role="status"></span>
+                <button id="clearFilters">Clear filters</button></div>
+            <div id="cards"></div>
+            <button id="moreStories" class="topic-btn" hidden>Show more stories</button>
+        </section>
+
+        <div class="topics">
+
+            <button class="topic-btn"
+                    data-topic="Artificial Intelligence">
+                Artificial Intelligence
+            </button>
+
+            <button class="topic-btn"
+                    data-topic="History of the Internet">
+                Internet
+            </button>
+
+            <button class="topic-btn"
+                    data-topic="Indian Space Research">
+                Space Research
+            </button>
+
+            <button class="topic-btn"
+                    data-topic="Industrial Revolution">
+                Industrial Revolution
+            </button>
+
+            <button class="topic-btn"
+                    data-topic="History of Robotics">
+                Robotics
+            </button>
+
+        </div>
+
+        <div id="loader"
+             class="loader"
+             hidden></div>
+
+        <div id="status"
+             role="status"
+             aria-live="polite">
+
+            Enter a query and choose Past 6 Months or Entire Search.
+
+        </div>
+
+        <section id="results"
+                 class="results"
+                 hidden>
+
+            <div class="results-header">
+
+                <h2>Historical Timeline</h2>
+
+                <h3 id="resultTopic"></h3>
+
+                <div id="articleContext" class="news-context" hidden></div>
+
+                <p id="resultSummary"></p>
+
+            </div>
+
+            <div id="timeline"
+                 class="timeline"></div>
+
+        </section>
+
+        <section class="about">
+
+            <h2>How HistoryHop Works</h2>
+
+            <div class="feature-grid">
+
+                <div class="feature">
+                    <h3>01. Historical Retrieval</h3>
+                    <p>
+                        Retrieves historical information
+                        from multiple knowledge sources.
+                    </p>
+                </div>
+
+                <div class="feature">
+                    <h3>02. Hybrid Ranking</h3>
+                    <p>
+                        Ranks sources by topic and dates, with semantic ranking when the local model is available.
+                    </p>
+                </div>
+
+                <div class="feature">
+                    <h3>03. Event Extraction</h3>
+                    <p>
+                        Finds dated passages in sources, with optional Groq or Gemini analysis.
+                    </p>
+                </div>
+
+                <div class="feature">
+                    <h3>04. Evidence Validation</h3>
+                    <p>
+                        Checks supporting evidence,
+                        dates and duplicate events.
+                    </p>
+                </div>
+
+                <div class="feature">
+                    <h3>05. Gap-Aware Refinement</h3>
+                    <p>
+                        Identifies potential timeline
+                        gaps and searches for
+                        additional information.
+                    </p>
+                </div>
+
+                <div class="feature">
+                    <h3>06. Historical Exploration</h3>
+                    <p>
+                        Presents chronological events
+                        with citations and further
+                        exploration options.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        HistoryHop |
+        Historical Exploration
+        <br>
+        Research Prototype
+    </footer>
+
+    <script>
+
+        const form =
+            document.getElementById("historyForm");
+
+        const input =
+            document.getElementById("historyTopic");
+
+        const exploreBtn =
+            document.getElementById("exploreBtn");
+
+        const status =
+            document.getElementById("status");
+
+        const loader =
+            document.getElementById("loader");
+
+        const results =
+            document.getElementById("results");
+
+        const resultTopic =
+            document.getElementById("resultTopic");
+
+        const resultSummary =
+            document.getElementById("resultSummary");
+
+        const timeline =
+            document.getElementById("timeline");
+
+        let busy = false;
+
+        function element(tag, text, className) {
+
+            const node =
+                document.createElement(tag);
+
+            if (text !== undefined) {
+                node.textContent = String(text);
+            }
+
+            if (className) {
+                node.className = className;
+            }
+
+            return node;
+        }
+
+        function addSource(container, url, label) {
+
+            if (!url) return;
+
+            try {
+
+                const parsed = new URL(url);
+
+                if (!["http:", "https:"]
+                    .includes(parsed.protocol)) {
+                    return;
+                }
+
+                const link = element(
+                    "a",
+                    label || "View Source",
+                    "source-link"
+                );
+
+                link.href = parsed.href;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+
+                container.appendChild(link);
+
+            } catch (error) {
+                console.warn("Invalid source URL");
+            }
+        }
+
+        const articleContext = document.getElementById("articleContext");
+
+        function showStory(container, story) {
+            const date = story.published_at
+                ? new Date(story.published_at).toLocaleDateString(undefined, {dateStyle: "medium"})
+                : "Date unavailable";
+            container.replaceChildren(
+                element("small", [story.source, story.category, date].join(" · ")),
+                element("strong", story.title)
+            );
+            addSource(container, story.url, "Read original article ↗");
+        }
+
+        async function exploreHistory(topic, articleId = null, scope = null) {
+
+            topic = String(topic || "")
+                .trim()
+                .slice(0, 300);
+
+            if (busy) return;
+
+            if (!topic) {
+                status.textContent =
+                    "Please enter a search query.";
+                return;
+            }
+
+            busy = true;
+            for (const control of form.elements) control.disabled = true;
+
+            input.value = topic;
+
+            document.querySelectorAll(".topic-btn").forEach(btn => btn.disabled = true);
+            exploreBtn.disabled = true;
+
+            exploreBtn.textContent =
+                "Exploring...";
+
+            loader.hidden = false;
+
+            results.hidden = true;
+
+            timeline.replaceChildren();
+
+            status.className = "";
+
+            scope = scope || document.querySelector(
+                'input[name="searchScope"]:checked'
+            )?.value || "recent";
+            const categoryButton = document.querySelector(
+                '#categories button[aria-pressed="true"]'
+            );
+            const category = categoryButton && categoryButton.textContent !== "All"
+                ? categoryButton.textContent : null;
+            const source = document.getElementById("publisher").value || null;
+
+            status.textContent = scope === "recent"
+                ? "Searching stored and supported news from the past six months..."
+                : "Searching available news and historical information...";
+
+            status.scrollIntoView({block: "center", behavior: "smooth"});
+
+            try {
+
+                const response = await fetch(
+                    "/api/search",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            query: topic,
+                            scope: scope,
+                            category: category,
+                            source: source,
+                            article_id: articleId
+                        })
+                    }
+                );
+
+                const data =
+                    await response.json();
+
+                if (!response.ok || !data.success) {
+
+                    throw new Error(
+                        typeof data.detail === "string"
+                            ? data.detail
+                            : "Historical exploration failed."
+                    );
+                }
+
+                window.dispatchEvent(new CustomEvent("historyhop:news", {
+                    detail: data
+                }));
+
+                const historyData = data.history || {};
+                const events =
+                    Array.isArray(data.timeline)
+                        ? data.timeline
+                        : [];
+
+                events.sort(
+                    (a, b) =>
+                        Number(a.date) - Number(b.date)
+                );
+
+                resultTopic.textContent = topic;
+                articleContext.hidden = !data.article;
+                articleContext.replaceChildren();
+                if (data.article) showStory(articleContext, data.article);
+
+                if (scope === "recent") {
+                    status.textContent = data.news.length
+                        ? "News search completed. Relevant results are shown below."
+                        : "No relevant news was found in the past six months.";
+                    return;
+                }
+
+                resultSummary.textContent =
+                    (historyData.cached ? "Saved " + new Date(historyData.generated_at).toLocaleString() + " | " : "") +
+                    (historyData.method === "Source text" ? "Local extraction" : historyData.method || "Historical search") +
+                    (historyData.fallback_reason && historyData.method !== "Curated summary"
+                        ? " (AI fallback)" : "") + " | Historical events: " +
+                    events.length +
+                    " | Refinement rounds: " +
+                    (historyData.refinement_rounds ?? 0) +
+                    " | Remaining potential gaps: " +
+                    (historyData.remaining_gap_count ?? 0);
+
+                const resetYear = element("button", "Show full timeline", "topic-btn");
+                resetYear.hidden = true;
+                results.querySelector(".year-reset")?.remove();
+                resetYear.classList.add("year-reset");
+                const summary = resultSummary.textContent;
+                resetYear.onclick = () => {
+                    resultTopic.textContent = topic;
+                    resultSummary.textContent = summary;
+                    Array.from(timeline.children).forEach(node => node.hidden = false);
+                    resetYear.hidden = true;
+                };
+                timeline.before(resetYear);
+                results.hidden = false;
+
+                if (events.length === 0) {
+
+                    status.textContent = data.history_status === "unavailable"
+                        ? "News search completed. Historical search unavailable: " + data.history_error
+                        : "No source-supported historical events were found. Try a broader topic.";
+                    return;
+                }
+
+                events.forEach(event => {
+
+                    const card = element(
+                        "article", "", "event"
+                    );
+
+                    card.appendChild(
+                        element(
+                            "div",
+                            event.date || "Unknown date",
+                            "event-year"
+                        )
+                    );
+
+                    card.appendChild(
+                        element(
+                            "h3",
+                            event.title ||
+                            "Historical Event"
+                        )
+                    );
+
+                    card.appendChild(
+                        element(
+                            "p",
+                            event.description || ""
+                        )
+                    );
+
+                    let metadata =
+                        "Source: " +
+                        (event.source || "Unknown");
+
+                    if (
+                        typeof event.confidence_score
+                        === "number"
+                    ) {
+
+                        metadata +=
+                            " | Validation score: " +
+                            (event.confidence_score * 100)
+                                .toFixed(1) +
+                            "% (not factual accuracy)";
+                    }
+
+                    card.appendChild(
+                        element(
+                            "div",
+                            metadata,
+                            "event-meta"
+                        )
+                    );
+
+                    if (event.evidence) {
+
+                        const details =
+                            document.createElement(
+                                "details"
+                            );
+
+                        details.appendChild(
+                            element(
+                                "summary",
+                                "Supporting Evidence"
+                            )
+                        );
+
+                        details.appendChild(
+                            element(
+                                "p",
+                                event.evidence
+                            )
+                        );
+
+                        card.appendChild(details);
+                    }
+
+                    const actions = element(
+                        "div", "", "event-actions"
+                    );
+
+                    addSource(
+                        actions,
+                        event.url,
+                        "View Original Source"
+                    );
+
+                    if (
+                        Array.isArray(event.citations)
+                    ) {
+
+                        const seen =
+                            new Set([event.url]);
+
+                        event.citations.forEach(
+                            citation => {
+
+                                if (
+                                    citation &&
+                                    citation.url &&
+                                    !seen.has(citation.url)
+                                ) {
+
+                                    seen.add(
+                                        citation.url
+                                    );
+
+                                    addSource(
+                                        actions,
+                                        citation.url,
+                                        citation.source ||
+                                        "Additional Source"
+                                    );
+                                }
+                            }
+                        );
+                    }
+
+                    const further = element(
+                        "button",
+                        "Show this year",
+                        "further-btn"
+                    );
+
+                    further.type = "button";
+
+                    further.addEventListener(
+                        "click",
+                        () => {
+
+                            const nextTopic = event.title || topic;
+
+                            const related = events.filter(item => item.date === event.date);
+                            resultTopic.textContent = nextTopic + " in " + event.date;
+                            resultSummary.textContent = related.length + " events in this year";
+                            Array.from(timeline.children).forEach((node, i) => {
+                                node.hidden = events[i].date !== event.date;
+                            });
+                            resetYear.hidden = false;
+                            results.scrollIntoView({behavior: "smooth"});
+                        }
+                    );
+
+                    actions.appendChild(further);
+                    const explore = element("button", "Explore Further", "further-btn");
+                    explore.type = "button";
+                    explore.onclick = () => {
+                        const subject = (event.title || topic).slice(0, 290);
+                        exploreHistory(subject + " " + event.date);
+                    };
+                    actions.appendChild(explore);
+
+                    card.appendChild(actions);
+
+                    timeline.appendChild(card);
+
+                });
+
+                status.textContent =
+                    historyData.method === "Curated summary"
+                    ? "Showing a saved, cited summary because search returned no usable passages."
+                    : "Historical exploration completed. " +
+                    "Results are source-supported candidates, " +
+                    "not independently verified historical facts.";
+
+                results.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+
+            } catch (error) {
+
+                console.error(error);
+
+                status.className = "error";
+
+                status.textContent =
+                    "Error: " + error.message;
+
+            } finally {
+
+                busy = false;
+                for (const control of form.elements) control.disabled = false;
+
+                loader.hidden = true;
+
+                document.querySelectorAll(".topic-btn").forEach(btn => btn.disabled = false);
+                exploreBtn.disabled = false;
+
+                exploreBtn.textContent =
+                    "Search";
+            }
+        }
+
+        form.addEventListener(
+            "submit",
+            event => {
+
+                event.preventDefault();
+
+                exploreHistory(input.value);
+            }
+        );
+
+        document.querySelectorAll(
+            ".topic-btn[data-topic]"
+        ).forEach(button => {
+
+            button.addEventListener(
+                "click",
+                () => {
+
+                    exploreHistory(button.dataset.topic, null, "all");
+                }
+            );
+        });
+
+    </script>
+
+    <button id="askScout" class="primary-btn" aria-expanded="false" aria-controls="scout">? Ask AgentScout</button>
+    <aside id="scout" aria-label="AgentScout chat" hidden>
+        <div class="bar">
+            <strong>? AgentScout</strong>
+            <button id="clearScout">Clear chat</button>
+            <button id="closeScout" aria-label="Close chat">?</button>
+        </div>
+        <small id="scoutMode">Checking chat mode?</small>
+        <div id="scoutLog" role="log" aria-label="Chat messages"></div>
+        <div class="prompts">
+            <button data-ask="Summarize this timeline">Summarize timeline</button>
+            <button data-ask="What is gravity?">What is gravity?</button>
+        </div>
+        <form id="scoutForm">
+            <input id="scoutQuestion" maxlength="1000" required autocomplete="off" aria-label="Message AgentScout" placeholder="Ask a question?">
+            <button type="submit">Send</button>
+        </form>
+    </aside>
+    <script src="/static/scout.js"></script>
+    <script src="/static/news.js"></script>
+</body>
+</html>

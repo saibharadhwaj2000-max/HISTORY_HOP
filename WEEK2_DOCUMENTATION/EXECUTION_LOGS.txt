@@ -1,0 +1,43 @@
+HISTORYHOP - EXECUTION LOGS
+
+SANITIZED Uvicorn STARTUP
+
+Started server process
+Waiting for application startup
+Application startup complete
+Uvicorn running on http://127.0.0.1:8500
+
+SANITIZED REQUEST LOGS
+
+GET /health -> 200 OK
+GET / -> 200 OK
+GET /static/news.js -> 200 OK
+GET /static/news.css -> 200 OK
+GET /api/chat -> 200 OK
+POST /api/search -> 200 OK
+GET /api/news/status -> 200 OK
+
+SANITIZED COLLECTION LOG
+
+News scheduled at 2026-12-21T07:05:55.858738+00:00:
+29 articles, failed feeds=[]
+
+SANITIZED HISTORY LOG
+
+[HistoryHop] Exploring topic: Artificial Intelligence
+Initial retrieval
+Retrieved documents
+Initial timeline events
+Refinement round when gaps were found
+
+REQUEST IDENTIFIERS
+
+No application request ID is generated.
+Uvicorn logs show client ports, not stable request IDs.
+
+PROCESSING DURATIONS
+
+Recent median: 44.2 ms
+Uncached Entire Search probe median: 6523 ms
+Cached Entire Search median: 57.7 ms
+Exact per-step durations: Not Available.

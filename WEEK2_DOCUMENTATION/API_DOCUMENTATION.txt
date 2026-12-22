@@ -1,0 +1,76 @@
+HISTORYHOP - API DOCUMENTATION
+
+BASE URL
+
+http://127.0.0.1:8500
+
+ENDPOINTS
+
+GET /health
+Response: {"status":"ok","provider":null}
+
+GET /api/chat
+Response: configured/provider status.
+
+POST /api/chat
+Body: {"question": "...", "history": [], "timeline": "..."}
+
+GET /api/news
+Query: category optional.
+
+POST /api/news/refresh
+Query: category optional.
+
+GET /api/news/status
+Response: scheduler state, interval, last start, next run, notification.
+
+GET /api/news/archive
+Query: category, source, date_range, limit (1-100), offset.
+
+POST /api/search
+Body:
+{
+  "query": "Artificial Intelligence",
+  "scope": "all",
+  "category": null,
+  "source": null,
+  "limit": 9,
+  "offset": 0,
+  "article_id": null
+}
+scope accepts recent or all.
+
+POST /api/history
+Body: {"topic":"Artificial Intelligence","refresh":false}
+
+POST /api/news/{article_id}/history
+Body optional: {"topic":"...","refresh":false}
+
+GET / and GET /index.html
+Dashboard HTML.
+
+ACTUAL LIVE EXCHANGES
+
+Recent:
+Request: {"query":"NASA","scope":"recent","limit":9}
+Response fields: scope=recent, news count=9, history_status=not_requested,
+has_more=true.
+
+Entire:
+Request: {"query":"Artificial Intelligence","scope":"all","limit":9}
+Response fields: scope=all, news count=9, timeline count=59,
+history_status=complete, method=Source text, cached=true.
+
+INVALID RESPONSES
+
+Blank query:
+HTTP 400
+{"detail":"Search query cannot be empty."}
+
+Unknown scope:
+HTTP 400
+{"detail":"Unknown search scope."}
+
+Missing query:
+HTTP 422
+{"detail":[{"type":"missing","loc":["body","query"],"msg":"Field required","input":{}}]}

@@ -1,0 +1,357 @@
+HISTORYHOP - WEEK 2 COMPLETE TECHNICAL REPORT
+
+Evidence date: 21 December 2026
+Project folder:
+C:\Users\HELLO\Downloads\Always-on-Hacker-News-Briefing-Agent-main\Always-on-Hacker-News-Briefing-Agent-main
+
+SECTION 1 - WEEK 2 IMPLEMENTATION STATUS
+
+Working: unified search, Past 6 Months, Entire Search, PIB/NASA collection,
+Wikipedia historical retrieval, local/keyless processing, optional Groq/Gemini,
+SQLite archive/cache, scheduling, webhook support, reference chat and dashboard.
+Current build version: Not Verified; no version constant or release tag found.
+Actual demonstration inputs and outputs are recorded in Section 4.
+Known limits: source availability, keyword relevance, no independent fact-check,
+no request IDs, no live provider/webhook verification.
+
+SECTION 2 - DEVELOPMENT ENVIRONMENT
+
+Operating system: Windows 11, 10.0.26300.
+Python: 3.13.14, 64-bit.
+Installed versions:
+google-adk 2.16.1, google-genai 3.9.0, httpx 0.28.1, fastapi 0.139.0,
+uvicorn 0.51.0, sentence-transformers 5.6.0, tzdata 2026.3,
+python-dotenv 1.2.2, playwright 1.66.0, pydantic 2.12.5.
+Startup: python -B -m uvicorn webapp:app --host 127.0.0.1 --port 8500
+Health: GET /health returned 200 and {"status":"ok","provider":null}.
+Main page: GET / returned 200, text/html; charset=utf-8.
+
+SECTION 3 - CODE MODULES AND INTEGRATION
+
+Main modules:
+webapp.py - FastAPI routes, validation, unified search and timeline caching.
+news_fetcher.py - live feeds, official archives, date ranges and collection.
+news_processor.py - cleaning, categories, topics, URL IDs and deduplication.
+database.py - SQLite schema, archive, timelines and notification storage.
+history_retrieval.py - query generation, relevance and hybrid ranking.
+news_sources.py - Wikipedia retrieval.
+history_events.py - dated sentence extraction and chronological sorting.
+history_validation.py - evidence, temporal and completeness validation.
+history_pipeline.py - gap detection, refinement and timeline orchestration.
+ai_provider.py / history_ai.py - optional Groq/Gemini extraction.
+agent_chat.py - rule-based reference chat and optional LLM chat.
+auto_notifier.py / delivery.py - scheduler and webhook delivery.
+web/index.html, web/news.js, web/news.css - unified interface and dashboard.
+
+Example communication:
+POST /api/search -> unified_search -> Database.archive -> news rows.
+scope=all -> research -> run_history_pipeline -> retrieve_ranked_history ->
+search_wikipedia -> extract_events -> validate_events -> record_timeline.
+
+SECTION 4 - DEMONSTRATION INPUT AND OUTPUT
+
+Past 6 Months:
+Input: {"query":"NASA","scope":"recent","limit":9}
+Output: scope=recent, 9 news items, history_status=not_requested,
+has_more=true.
+First title: APOD: 2026 December 21 - NGC 1365: The Great Barred Spiral Galaxy
+First source: NASA
+First date: 2026-12-21T05:05:00+00:00
+First URL: https://science.nasa.gov/image-article/apod-2026-december-21-ngc-1365-the-great-barred-spiral-galaxy/
+Source verification: URL returned HTTP 200.
+
+Entire Search:
+Input: {"query":"Artificial Intelligence","scope":"all","limit":9}
+Output: scope=all, 9 news items, 59 timeline events, method=Source text,
+cached=true.
+Historical date range: 1863-2026.
+First citation source: Wikipedia.
+Citation URL:
+https://en.wikipedia.org/wiki/History_of_artificial_intelligence
+Source verification: URL returned HTTP 200.
+
+SECTION 5 - SERVICE CONNECTIONS
+
+Internal: FastAPI, SQLite, scheduler thread, in-process cache, static frontend.
+External: PIB RSS, PIB official archive callback, NASA RSS, NASA WordPress API,
+Wikipedia API, optional Groq/Gemini, optional webhook.
+Connection method: httpx for news; urllib for Wikipedia and webhook;
+FastAPI HTTP for browser/API.
+Failure handling: source errors are recorded, partial results retained,
+cached stale snapshots used when all feeds fail, retry intervals are bounded.
+Actual endpoint checks: PIB RSS 200, PIB archive 200, NASA RSS 200,
+NASA API 200, Wikipedia API 200.
+
+SECTION 6 - RUNTIME DIAGNOSTICS
+
+Application request IDs: Not Available. Uvicorn logs show client ports,
+not an application-generated request ID.
+Runtime timestamps: live Uvicorn logs contained 2026-12-21 timestamps.
+Measured recent search: 5 attempts, 5 success, median 44.2 ms.
+Measured uncached Entire Search: 3 attempts, 3 success, median 6523 ms,
+cached=false and no timeline for the probe query.
+Measured cached Entire Search: 3 attempts, 3 success, median 57.7 ms,
+cached=true, 59 events.
+Slowest processing step: Not Instrumented. The evidence shows historical
+retrieval is much slower than database-only recent search, but exact step
+timings are unavailable.
+
+SECTION 7 - REPOSITORY AND BUILD INSTRUCTIONS
+
+GitHub repository URL: Not Verified.
+Branch: Not Verified.
+Commit ID: Not Verified.
+Reason: current workspace is not a Git repository and git is unavailable.
+Install web dependencies:
+python -m pip install -r requirements-web.txt
+Install full dependencies:
+python -m pip install -r requirements.txt
+Start:
+python -B -m uvicorn webapp:app --host 127.0.0.1 --port 8500
+Configuration names without values:
+HISTORYHOP_DATA_DIR, HISTORYHOP_AUTO_REFRESH, HISTORYHOP_REFRESH_MINUTES,
+HISTORYHOP_NOTIFICATIONS, AGENTSCOUT_WEBHOOK_URL,
+AGENTSCOUT_WEBHOOK_TOKEN, GROQ_API_KEY, GROQ_MODEL,
+GOOGLE_API_KEY, GEMINI_API_KEY, GEMINI_MODEL, AGENTSCOUT_MODEL.
+
+SECTION 8 - DATA SOURCES
+
+Active source 1: PIB India RSS
+URL: https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3&reg=3
+Method: HTTP RSS, no API key.
+Active source 2: PIB official archive
+URL: https://archive.pib.gov.in/newsite/erelease.aspx
+Method: ASP.NET callback, no API key.
+Active source 3: NASA RSS
+URL: https://www.nasa.gov/feed/
+Method: HTTP RSS, no API key.
+Active source 4: NASA WordPress API
+URL: https://www.nasa.gov/wp-json/wp/v2/posts
+Method: HTTP JSON, no API key.
+Historical source: Wikipedia API
+URL: https://en.wikipedia.org/w/api.php
+Method: HTTP JSON, no API key.
+Current SQLite source counts:
+PIB 5232 dated records, NASA 268, old Hacker News 37.
+Current dated range: 2026-06-21T00:00:00+00:00 to
+2026-12-21T05:05:00+00:00.
+Live collection is dynamic. Archive progress is stored in SQLite and
+scheduled/manual collection backfills official archives.
+
+SECTION 9 - DATA PREPARATION
+
+news_processor.clean removes HTML, scripts/styles and extra whitespace.
+utc_date normalizes ISO/RSS dates to UTC; invalid or timezone-less dates
+become null.
+article_id validates HTTP(S) URLs and removes tracking parameters.
+features assigns categories, keywords and suggested topic phrases.
+deduplicate compares newest-first records, exact normalized titles,
+numeric claims, overlap and optional local embeddings.
+Actual before/after duplicate counts: Not Available for the current live
+snapshot. Focused test test_lexical measured 3 inputs -> 2 kept.
+Current unified search excludes missing publication dates in Past 6 Months.
+
+SECTION 10 - DATABASE IMPLEMENTATION
+
+Filename: historyhop.sqlite3
+Location:
+C:\Users\HELLO\Downloads\Always-on-Hacker-News-Briefing-Agent-main\Always-on-Hacker-News-Briefing-Agent-main\.historyhop\historyhop.sqlite3
+Size: 11,788,288 bytes.
+Tables: news_sources, collection_runs, articles, article_versions,
+collection_items, timelines, article_timelines, historical_events,
+timeline_events, notification_history, notification_keys, archive_progress.
+Counts: news_sources=3, collection_runs=17, articles=5564,
+article_versions=5566, collection_items=5990, timelines=12,
+article_timelines=7, historical_events=202, timeline_events=202,
+notification_history=0, notification_keys=0, archive_progress=2.
+Integrity: PRAGMA integrity_check=ok.
+Foreign-key errors: none.
+Permanently stored: source metadata, collection runs, article revisions,
+timeline cache records, historical events, associations and notification
+history. Dynamically fetched: current RSS/API records and new Wikipedia
+historical retrieval when cache is absent.
+
+SECTION 11 - DATABASE OPERATIONS
+
+record_collection inserts source/run/article/version/item records in a
+transaction. archive retrieves latest revisions and applies category, source,
+query and publication-date filters. cached_timeline reads complete 24-hour
+cache records. record_timeline inserts timeline metadata and event records.
+Duplicate handling: article/version uniqueness and ON CONFLICT DO NOTHING.
+Isolated test database checks:
+test_revisions_and_rollback passed.
+test_archive_api_combined_filters_and_pagination passed.
+test_archive_backfill_and_progress passed.
+No production database rows were modified by these tests.
+
+SECTION 12 - FRONTEND IMPLEMENTATION
+
+One common search bar is in web/index.html.
+Scope controls: Past 6 Months and Entire Search.
+Existing source filter and category buttons remain.
+web/news.js sends POST /api/search and renders existing dashboard cards.
+Entire Search timeline uses the existing timeline section.
+Pagination uses show-more and offset requests.
+The separate historical form and headline-to-history picker were removed.
+
+SECTION 13 - INTERFACE STATES
+
+Loading: status text changes to "Searching..." and controls are disabled.
+Success: news cards and/or timeline events are displayed.
+Empty: "No relevant news..." or "No source-supported historical events..."
+Invalid input: live 400 for blank query and unknown scope; live 422 for missing
+query field.
+External failure: tests verify source outage handling and saved-event reuse.
+Recovery: cache, stale snapshot and retry behavior are implemented.
+
+SECTION 14 - BACKEND SERVICES
+
+webapp.unified_search validates query, scope, category, source and pagination.
+Recent scope computes six-month bounds and calls Database.archive.
+All scope searches all supported stored news and calls research().
+research validates topic length, uses a per-key lock, checks timeline cache,
+calls run_history_pipeline, records timeline and returns cache metadata.
+Errors: 400 invalid input, 422 missing fields, 404 unavailable article,
+503 storage/source outage, 500 unexpected processing failure.
+
+SECTION 15 - API DOCUMENTATION
+
+GET /health: status/provider.
+GET /api/chat: configured/provider.
+POST /api/chat: ChatRequest.
+GET /api/news: optional category.
+POST /api/news/refresh: manual collection.
+GET /api/news/status: scheduler status.
+GET /api/news/archive: category/source/date_range/limit/offset.
+POST /api/search: query, scope, category, source, limit, offset, article_id.
+POST /api/history: topic, refresh.
+POST /api/news/{article_id}/history: topic, refresh.
+GET /: dashboard HTML.
+Live invalid examples:
+blank query -> 400 {"detail":"Search query cannot be empty."}
+unknown scope -> 400 {"detail":"Unknown search scope."}
+missing query -> 422 Field required.
+
+SECTION 16 - AGENT ROLE AND INSTRUCTIONS
+
+AgentScout reference chat is rule-based for arithmetic, timeline summaries,
+saved summaries and Wikipedia lookup. Optional provider mode uses Groq or
+Gemini with system instructions to avoid invented citations/live access.
+History extraction uses supplied source text only and requires exact
+quotations and source IDs. Local processing is rule-based. LLM processing is
+optional and provider keys are not mandatory.
+
+SECTION 17 - TASK PLANNING AND TOOL CALLS
+
+Execution sequence: inspect project -> run baseline tests -> collect DB/schema ->
+verify live endpoints -> execute searches -> measure timings -> run browser
+and focused tests -> write reports.
+Tool calls: Python unittest, PowerShell Invoke-WebRequest/Invoke-RestMethod,
+Python SQLite queries, Playwright browser_check, file inspection.
+Timeouts: HTTPX 6 seconds for news; Wikipedia 6 seconds; Gemini 30 seconds;
+webhook 20 seconds.
+Retries: news download retries transient 5xx/transport once.
+Stopping: invalid input, source failure, cache hit or bounded archive pages.
+
+SECTION 18 - RETRIEVAL AND MEMORY
+
+History retrieval uses query generation, URL deduplication, keyword overlap,
+semantic embedding when available and temporal relevance.
+Historical pipeline detects gaps >=15 years and performs up to two refinement
+rounds.
+Session context: reference chat accepts up to 8 turns and 6000 timeline chars.
+Caching: 24-hour timeline cache in SQLite; in-process news cache.
+Database reuse: saved article revisions and cached timelines.
+Proposed research improvements: none are claimed beyond implemented code.
+
+SECTION 19 - FEATURE IMPLEMENTATION
+
+Unified search is implemented in webapp.unified_search and the dashboard.
+Past 6 Months uses dynamic date_range_bounds("6m").
+Entire Search invokes existing research without a six-month restriction.
+Historical timeline generation remains older than six months.
+Actual effect: Artificial Intelligence returned 59 events from 1863-2026.
+
+SECTION 20 - BASELINE COMPARISON
+
+A reproducible retrieval baseline comparison is unavailable.
+The only available baseline is test-suite baseline:
+51 tests with 1 existing archive-boundary failure before unified changes.
+The current suite has 53 tests and passes.
+No identical-input baseline retrieval benchmark was found.
+
+SECTION 21 - INTEGRATED PROTOTYPE
+
+Workflow: open dashboard -> enter query -> choose scope -> POST /api/search ->
+database/archive retrieval or internal history pipeline -> render cards/timeline.
+Actual live Past 6 Months and Entire Search responses are in Section 4.
+Independent source verification: NASA URL and Wikipedia citation returned 200.
+
+SECTION 22 - EXECUTION LOG
+
+Sanitized runtime evidence:
+Started server process, application startup complete, Uvicorn running.
+GET /health 200, GET / 200.
+POST /api/search 200.
+News scheduled at 2026-12-21T07:05:55.858738+00:00: 29 articles,
+failed feeds=[].
+History pipeline log: "Initial retrieval", "Retrieved documents",
+"Initial timeline events", refinement round.
+No application request IDs or duration fields are recorded.
+
+SECTION 23 - FUNCTIONAL TEST CASES
+
+Complete suite: 53 tests, 53 passed, 0 failed, 0 skipped.
+Test execution: unittest reported 4.429 seconds; wrapper reported 8.247 seconds.
+Focused tests:
+test_all_sources_down passed.
+test_revisions_and_rollback passed.
+test_archive_api_combined_filters_and_pagination passed.
+Live invalid requests: 400 blank query, 400 unknown scope, 422 missing query.
+
+SECTION 24 - PRELIMINARY PERFORMANCE
+
+Recent scope: 5/5 successful, median 44.2 ms.
+Uncached probe Entire Search: 3/3 successful, median 6523 ms,
+cached=false. Probe produced no timeline.
+Cached Entire Search: 3/3 successful, median 57.7 ms,
+cached=true, 59 events.
+The measured set is small and local-host-only.
+
+SECTION 25 - FAILURES AND CORRECTIVE ACTIONS
+
+Development log records a Phase 9 multiword dashboard search bug; it was
+corrected and browser_check passed after correction.
+Development log records a replica reference date accepted as an event;
+history_events filtering was corrected and the test passed.
+Current test baseline had one archive-boundary failure; test fixture date
+was corrected to match the 12:00 UTC lower boundary and the test passed.
+No unsupported defects are claimed.
+
+SECTION 26 - TEAM CONTRIBUTIONS
+
+Individual team contributions: Not Verified.
+No commit history or team attribution records are available in the current
+workspace.
+
+SECTION 27 - WEEK 2 FINDINGS AND LIMITATIONS
+
+Verified: unified interface, scope behavior, internal historical retrieval,
+source-linked results, SQLite persistence, 53 tests and browser check.
+Source coverage: official PIB/NASA availability controls completeness.
+Remaining: live provider credential test, real webhook test, public auth,
+usage quotas, deployment-host validation, independently labelled evaluation.
+
+SECTION 28 - IMPLEMENTATION EVIDENCE INDEX
+
+Source: webapp.py, database.py, news_fetcher.py, news_processor.py,
+history_pipeline.py, history_retrieval.py, news_sources.py,
+history_events.py, history_validation.py, ai_provider.py, history_ai.py,
+agent_chat.py, auto_notifier.py, delivery.py.
+Frontend: web/index.html, web/news.js, web/news.css.
+Tests: test_news.py, test_database.py, test_history.py, test_scheduler.py.
+Documentation: CURRENT_STATUS.txt, UNIFIED_SEARCH_IMPLEMENTATION_REPORT.txt,
+DEVELOPMENT_LOG.md, README.md, docs/evaluation.md, docs/report.md.
+Database: .historyhop/historyhop.sqlite3.
+Logs: server.out.log, server.err.log and phase*.log.
+Existing screenshots: docs/home.png, docs/timeline.png, docs/chat.png.

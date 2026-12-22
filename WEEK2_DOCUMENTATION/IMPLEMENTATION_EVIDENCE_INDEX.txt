@@ -1,0 +1,68 @@
+HISTORYHOP - IMPLEMENTATION EVIDENCE INDEX
+
+SOURCE FILES
+
+webapp.py - routes, unified search, validation and caching.
+database.py - SQLite schema and operations.
+news_fetcher.py - feeds, archives and date ranges.
+news_processor.py - cleaning, categories, topics and deduplication.
+history_retrieval.py - relevance and hybrid ranking.
+news_sources.py - Wikipedia retrieval.
+history_events.py - event extraction.
+history_validation.py - evidence validation.
+history_pipeline.py - gap-aware timeline pipeline.
+ai_provider.py / history_ai.py - optional provider processing.
+agent_chat.py - rule-based and optional LLM chat.
+auto_notifier.py / delivery.py - scheduling and webhooks.
+
+FRONTEND
+
+web/index.html - unified search interface.
+web/news.js - API calls, cards and pagination.
+web/news.css - interface styling.
+
+TESTS
+
+test_news.py
+test_database.py
+test_history.py
+test_scheduler.py
+
+DOCUMENTATION
+
+CURRENT_STATUS.txt
+UNIFIED_SEARCH_IMPLEMENTATION_REPORT.txt
+DEVELOPMENT_LOG.md
+README.md
+docs/evaluation.md
+docs/report.md
+
+DATABASE
+
+.historyhop/historyhop.sqlite3
+
+LOGS
+
+server.out.log
+server.err.log
+phase6-20261221100745.log
+phase6-20261221101009.err.log
+phase6-20261221101009.out.log
+phase7-20261221101641.err.log
+phase7-20261221101641.out.log
+phase7-20261221101731.err.log
+phase7-20261221101731.out.log
+phase9-20261221102449.err.log
+phase9-20261221102449.out.log
+
+EXISTING IMAGES
+
+docs/home.png - 241183 bytes
+docs/timeline.png - 188624 bytes
+docs/chat.png - 212415 bytes
+
+EVIDENCE LIMITS
+
+No Git repository URL, branch or commit is available.
+No current unified-search screenshots were captured.
+No application request ID is recorded.

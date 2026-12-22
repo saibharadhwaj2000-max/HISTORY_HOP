@@ -1,0 +1,42 @@
+HISTORYHOP - PERFORMANCE REPORT
+
+Measurement environment:
+Local host, Windows 11, Python 3.13.14, FastAPI/Uvicorn on 127.0.0.1:8500.
+Method: PowerShell Stopwatch around Invoke-RestMethod.
+
+RECENT SEARCH
+
+Input: {"query":"NASA","scope":"recent","limit":9}
+Attempts: 5
+Success: 5
+Success rate: 100%
+Times ms: 1220.9, 44.2, 41.9, 53.0, 39.7
+Median: 44.2 ms
+Cache status: database-only search, no timeline cache.
+
+UNCACHED ENTIRE SEARCH PROBE
+
+Input: {"query":"Artificial Intelligence evidence probe","scope":"all","limit":9}
+Attempts: 3
+Success: 3
+Success rate: 100%
+Times ms: 7648.7, 6523.0, 3995.8
+Median: 6523 ms
+Cached: false for all attempts
+Timeline: no events for this probe query
+
+CACHED ENTIRE SEARCH
+
+Input: {"query":"Artificial Intelligence","scope":"all","limit":9}
+Attempts: 3
+Success: 3
+Success rate: 100%
+Times ms: 170.9, 56.5, 57.7
+Median: 57.7 ms
+Cached: true
+Timeline events: 59
+
+LIMITATIONS
+
+The set is small and local-host-only. No per-step timing instrumentation exists,
+so the slowest internal step cannot be identified precisely.

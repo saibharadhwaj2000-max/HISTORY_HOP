@@ -1,0 +1,71 @@
+HISTORYHOP - DATABASE STATISTICS
+
+Database: historyhop.sqlite3
+Path:
+C:\Users\HELLO\Downloads\Always-on-Hacker-News-Briefing-Agent-main\Always-on-Hacker-News-Briefing-Agent-main\.historyhop\historyhop.sqlite3
+Size: 11,788,288 bytes
+Engine: SQLite
+Integrity: PRAGMA integrity_check = ok
+Foreign-key errors: none
+
+TABLE COUNTS
+
+news_sources: 3
+collection_runs: 17
+articles: 5564
+article_versions: 5566
+collection_items: 5990
+timelines: 12
+article_timelines: 7
+historical_events: 202
+timeline_events: 202
+notification_history: 0
+notification_keys: 0
+archive_progress: 2
+
+SCHEMA
+
+news_sources(name, feed_url)
+collection_runs(id, collected_at, trigger, status, deduplication, errors)
+articles(id, first_seen)
+article_versions(id, article_id, source, category, title, url,
+published_at, topic, details)
+collection_items(run_id, version_id, position)
+timelines(id, topic, cache_key, generated_at, status, method, metadata)
+article_timelines(article_id, timeline_id)
+historical_events(id, year, description, data)
+timeline_events(timeline_id, event_id, position)
+notification_history(id, article_id, recorded_at, status)
+notification_keys(story_key, notification_id)
+archive_progress(source, next_date, cursor, updated_at)
+
+NEWS COVERAGE
+
+DATED ARTICLE_VERSIONS: 5537
+Minimum: 2026-06-21T00:00:00+00:00
+Maximum: 2026-12-21T05:05:00+00:00
+Hacker News: 37
+NASA: 268
+PIB: 5232
+
+TIMELINE STATUS
+
+complete: 6
+empty: 6
+
+ARCHIVE PROGRESS
+
+NASA next_date: 2026-12-22
+PIB next_date: 2026-10-23
+
+SAMPLE RECORD
+
+Source: NASA
+Title: APOD: 2026 December 21 - NGC 1365: The Great Barred Spiral Galaxy
+URL: https://science.nasa.gov/image-article/apod-2026-december-21-ngc-1365-the-great-barred-spiral-galaxy/
+Published: 2026-12-21T05:05:00+00:00
+
+PERSISTENCE
+
+The database file exists at the recorded path and contains the counts above.
+No production row was changed by isolated test checks.

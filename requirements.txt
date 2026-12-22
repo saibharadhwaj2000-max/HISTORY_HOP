@@ -1,0 +1,8 @@
+google-adk
+google-genai
+httpx
+fastapi
+uvicorn
+sentence-transformers
+tzdata
+python-dotenv

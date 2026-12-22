@@ -1,0 +1,72 @@
+HISTORYHOP - DATA SOURCE AND STORAGE REPORT
+
+ACTIVE SOURCES
+
+1. PIB India RSS
+URL: https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3&reg=3
+Method: HTTP RSS
+API key: No
+Status: HTTP 200, text/xml
+Current DB records: 5232 dated article_versions
+
+2. PIB official archive
+URL: https://archive.pib.gov.in/newsite/erelease.aspx
+Method: ASP.NET callback
+API key: No
+Status: HTTP 200, text/html
+Archive progress: next_date=2026-10-23
+
+3. NASA RSS
+URL: https://www.nasa.gov/feed/
+Method: HTTP RSS
+API key: No
+Status: HTTP 200, application/rss+xml
+
+4. NASA WordPress API
+URL: https://www.nasa.gov/wp-json/wp/v2/posts
+Method: HTTP JSON
+API key: No
+Status: HTTP 200, application/json
+Current DB records: 268 dated article_versions
+Archive progress: next_date=2026-12-22
+
+5. Wikipedia API
+URL: https://en.wikipedia.org/w/api.php
+Method: HTTP JSON
+API key: No
+Status: HTTP 200
+Used for historical retrieval, not news collection.
+
+CURRENT DATABASE SOURCE INVENTORY
+
+news_sources table contains:
+- Hacker News feed URL (preserved legacy data)
+- PIB India RSS URL
+- NASA RSS URL
+
+Unified active search excludes Hacker News. 37 old Hacker News dated records
+remain in SQLite for preservation and are not collected by current code.
+
+DATA FLOW
+
+Live current feed: dynamically fetched by scheduled/manual collection.
+Official archive: dynamically fetched and progress-tracked in SQLite.
+SQLite archive: reused for unified search, article lookup and timeline cache.
+Wikipedia: dynamically fetched for a new historical query or reused through
+the 24-hour timeline cache.
+
+ACCESS TERMS
+
+README links PIB reuse conditions:
+https://www.pib.gov.in/content/542_2_CopyrightPolicy.aspx?lang=13&reg=22
+NASA guidelines:
+https://www.nasa.gov/nasa-brand-center/images-and-media/
+Third-party content may require separate permission.
+
+DATE COVERAGE
+
+Minimum dated article: 2026-06-21T00:00:00+00:00
+Maximum dated article: 2026-12-21T05:05:00+00:00
+Total dated article_versions: 5537
+Coverage is source-dependent. Missing official archive dates can remain
+unavailable.

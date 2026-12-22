@@ -1,0 +1,47 @@
+HistoryHop - Current Status
+
+Documentation collected: 21 December 2026
+
+WORKING FEATURES
+
+- Unified POST /api/search workflow with recent and all scopes.
+- Past 6 Months scope: dynamic six-calendar-month UTC range, stored PIB/NASA
+  news, keyword query filtering, newest publication date first.
+- Entire Search scope: supported stored news plus existing historical retrieval,
+  extraction, validation, gap-aware refinement and chronological timeline.
+- Existing PIB India and NASA live feeds and official archive collection.
+- SQLite storage, timeline caching, archive browsing and pagination.
+- Local/keyless processing and optional Groq/Gemini processing.
+- Scheduled collection, optional webhook notifications and reference chat.
+- Existing category/source filters and dashboard cards.
+- Old Hacker News records remain in SQLite but are excluded from active
+  collection and unified search.
+
+ACTUAL DEMONSTRATION
+
+- Past 6 Months input: {"query":"NASA","scope":"recent","limit":9}
+- Result: 9 news items, history_status=not_requested, has_more=true.
+- First result: NASA, published 2026-12-21T05:05:00+00:00,
+  URL https://science.nasa.gov/image-article/apod-2026-december-21-ngc-1365-the-great-barred-spiral-galaxy/
+- Entire Search input:
+  {"query":"Artificial Intelligence","scope":"all","limit":9}
+- Result: 9 news items, 59 timeline events, method Source text,
+  cached=true, historical date range 1863-2026.
+- First timeline citation:
+  https://en.wikipedia.org/wiki/History_of_artificial_intelligence
+
+CURRENT BUILD VERSION
+
+- No application version constant or release tag was found.
+- Build version: Not Verified.
+
+KNOWN LIMITATIONS
+
+- Official source availability controls archive completeness.
+- Search relevance is primarily keyword-based.
+- Historical results are source-supported candidates, not independently
+  fact-checked claims.
+- No application request ID or per-request processing trace is implemented.
+- Live provider credentials and real webhook delivery were not tested.
+- Git repository URL, branch and commit ID are Not Verified because the
+  current workspace is not a Git repository and git was unavailable.

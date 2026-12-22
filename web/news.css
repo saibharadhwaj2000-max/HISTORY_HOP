@@ -1,0 +1,37 @@
+html {scroll-behavior:smooth}
+nav {display:flex; gap:24px}
+nav a,#clearFilters {color:#c7d2fe;text-decoration:none;font-size:14px}
+nav a:hover,#clearFilters:hover {text-decoration:underline}
+#news {padding:16px 0 40px;border-bottom:1px solid var(--border)}
+.desk-row {display:flex;align-items:center;justify-content:space-between;gap:12px}
+#edition {font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#a5b4fc}
+#news h1 {font-size:clamp(30px,5vw,44px);letter-spacing:-1.6px;line-height:1.3}
+.filters {margin:24px 0 16px}
+.filters input,.filters select {min-width:0;border:1px solid #405071;border-radius:10px;background:var(--surface);color:white;padding:13px;font:inherit}
+.filters input {flex:1}
+.filters select {max-width:35%}
+#searchScope {display:flex;gap:10px;align-items:center;margin:0;padding:8px 10px;border:1px solid #405071;border-radius:10px;color:#cbd5e1;font-size:13px}
+#searchScope label {display:flex;gap:5px;align-items:center;white-space:nowrap}
+#searchScope input {min-width:auto;padding:0}
+#categories {display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+#categories button {background:transparent;border:1px solid #405071;color:#cbd5e1;border-radius:20px;padding:7px 10px}
+#categories button[aria-pressed=true],#categories button:hover {background:#c7d2fe;color:#10192b}
+#feedStatus {color:#b0bdd2;font-size:14px}
+#clearFilters {background:none;border:none;flex-shrink:0}
+#cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:16px;margin:16px 0}
+.headline-card {display:flex;flex-direction:column;align-items:start;padding:20px;border-radius:14px;border:1px solid #344059;background:var(--surface);overflow-wrap:anywhere;min-width:0}
+.headline-card:hover {border-color:#6366f1}
+.headline-card small {color:#9eacc3;font-size:13px}
+.headline-card .section-name {color:#5eead4;font-size:11px;text-transform:uppercase;letter-spacing:1.6px;font-weight:700}
+.headline-card h2 {margin:10px 0;font-size:20px;line-height:1.34;letter-spacing:-.35px}
+.headline-card p {margin:12px 0 0;font-size:14px;color:#cbd5e1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.headline-card .event-actions {margin-top:auto;padding-top:22px;width:100%;justify-content:space-between;gap:8px}
+#moreStories {display:block;margin:auto}
+@media(max-width:600px){
+    .filters {flex-direction:column;align-items:stretch}
+    .filters select {max-width:100%}
+    #searchScope {flex-wrap:wrap}
+    #edition {letter-spacing:0;font-size:11px}
+    #updateFeed {flex-shrink:0}
+    #askScout {font-size:12px;padding:9px 12px}
+}

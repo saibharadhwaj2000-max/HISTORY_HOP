@@ -1,0 +1,49 @@
+HISTORYHOP - WEEK 2 TEST RESULTS
+
+COMPLETE SUITE
+
+Command: python -B -m unittest -q
+Total: 53
+Passed: 53
+Failed: 0
+Skipped: 0
+Unittest execution: 4.429 seconds
+Wrapper execution: 8.247 seconds
+Exit code: 0
+
+FOCUSED TESTS
+
+Command:
+python -B -m unittest -q
+test_history.HistoryTests.test_all_sources_down
+test_database.StorageTests.test_revisions_and_rollback
+test_database.StorageTests.test_archive_api_combined_filters_and_pagination
+
+Total: 3
+Passed: 3
+Failed: 0
+Skipped: 0
+Execution: 0.203 seconds
+
+BROWSER TEST
+
+Command:
+python -B browser_check.py --dashboard http://127.0.0.1:8500/
+Result: Dashboard checks passed
+
+LIVE INVALID REQUESTS
+
+Blank query: HTTP 400
+Unknown scope: HTTP 400
+Missing query: HTTP 422
+
+ISOLATED DATABASE TESTS
+
+test_revisions_and_rollback: passed
+test_archive_api_combined_filters_and_pagination: passed
+test_archive_backfill_and_progress: passed
+
+NO CLAIMS
+
+Live provider credentials and real webhook delivery were not tested.
+No test claim is made for public deployment host validation.

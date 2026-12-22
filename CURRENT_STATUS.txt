@@ -1,0 +1,70 @@
+HistoryHop - Current Status
+
+Updated: 21 December 2026
+
+UNIFIED SEARCH
+
+- One common search bar is used for news and historical exploration.
+- Search scopes are Past 6 Months and Entire Search.
+- Past 6 Months searches stored PIB/NASA news with a dynamic six-calendar-month range.
+- Entire Search searches all stored supported news and invokes the existing historical
+  retrieval, validation, chronological sorting and timeline engine internally.
+- The separate historical search form and headline-to-history picker were removed.
+- Existing category/source filters, dashboard cards, pagination and refresh remain.
+- Article card "Explore History" actions use Entire Search internally.
+- Hacker News is not collected or exposed by unified search. Old saved HN records
+  remain in SQLite for data preservation but are excluded from unified results.
+
+PREVIOUS FUNCTIONALITY RETAINED
+
+- PIB India and NASA RSS collection.
+- Wikipedia historical retrieval.
+- Local/keyless processing.
+- Optional Groq and Gemini processing.
+- SQLite storage, timeline caching and archive browsing.
+- Scheduled collection and optional webhook notifications.
+- Reference chatbot.
+- Timeline quotations, citations and source links.
+- Historical timeline generation is not restricted to six months.
+
+CURRENT VALIDATION
+
+- Baseline before unified changes: 51 tests, 1 existing archive-boundary failure.
+- Final full test suite: 53 tests passed.
+- Unified dashboard Playwright check: passed.
+- Server health: 200 OK.
+- Main dashboard: 200 OK.
+- Live Past 6 Months query "NASA": 9 news results, history not requested.
+- Live Entire Search query "Artificial Intelligence": 9 news results, 59 timeline
+  events, method Source text, history complete.
+- SQLite dated coverage: 3405 records from 2026-06-21 to 2026-12-21.
+- SQLite source counts: NASA 268, PIB 3100, old Hacker News 37 preserved/excluded.
+- Timeline database records: 11.
+
+FILES CHANGED FOR UNIFIED SEARCH
+
+- webapp.py: SearchRequest and /api/search common workflow.
+- database.py: query filtering, supported-source filtering and publication-date sort.
+- web/index.html: one search bar, scope choices and removed separate history UI.
+- web/news.js: unified result rendering and pagination.
+- web/news.css: scope control styling.
+- browser_check.py: unified dashboard verification.
+- test_database.py: scope, query, boundary, pagination and source-filter tests.
+
+KNOWN LIMITATIONS
+
+- News archive coverage depends on official source availability.
+- PIB archive uses official date callbacks and can miss unavailable dates.
+- NASA archive uses the official WordPress API with bounded pagination.
+- Search relevance is keyword-based and existing semantic processing remains optional.
+- Historical timeline results are source-supported candidates, not independently
+  fact-checked claims.
+- Live paid provider credentials and real webhook delivery were not tested.
+- Public authentication, quotas and deployment-host validation remain pending.
+
+COMMANDS
+
+- Start: python -B -m uvicorn webapp:app --host 127.0.0.1 --port 8500
+- Test: python -B -m unittest -q
+- Browser: python -B browser_check.py --dashboard http://127.0.0.1:8500/
+- Local URL: http://127.0.0.1:8500/
